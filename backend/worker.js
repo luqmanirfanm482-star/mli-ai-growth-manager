@@ -19,7 +19,7 @@ function randomToken(bytes = 32) {
   return Array.from(data, b => b.toString(16).padStart(2, "0")).join("");
 }
 function cookie(name, value, maxAge) {
-  return `${name}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+  return `${name}=${value}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${maxAge}`;
 }
 function corsHeaders(origin) {
   if (origin !== FRONTEND_ORIGIN) return {};
