@@ -7,4 +7,4 @@ binding = "TOKENS"
 id = "68cc59881cb64500a7ad110045087dbb"
 
 [vars]
-TIKTOK_REDIRECT_URI = "https://REPLACE-WITH-WORKER-DOMAIN/auth/callback"
+TIKTOK_REDIRECT_URI = "https://square-forest-3bbbmli-ai-growth-manager-api.luqmanirfanm482.workers.dev/auth/callback"
