@@ -55,7 +55,12 @@ footer{margin-top:35px;padding-top:16px;border-top:1px solid var(--line);display
     <div><label class="field" for="accountSelect">ACTIVE ACCOUNT</label><select id="accountSelect"><option value="0">Account 1 — Not connected</option><option value="1">Account 2 — Not connected</option><option value="2">Account 3 — Not connected</option><option value="3">Account 4 — Not connected</option></select></div>
     <div><label class="field" for="accountHandle">ACCOUNT USERNAME (OPTIONAL)</label><div class="row" style="margin-top:0"><input id="accountHandle" placeholder="@yourusername" style="flex:1;min-width:180px"><button class="btn" id="saveAccount">Save account</button></div></div>
    </div>
-   <div class="muted" id="accountStatus" style="margin-top:9px">Account labels are saved in this browser only. TikTok connection is a separate step and is not active yet.</div>
+   <div class="row">
+    <button class="btn" id="connectAccount">Connect selected TikTok account</button>
+    <button class="btn alt" id="refreshAccounts">Refresh connections</button>
+    <button class="btn ghost" id="disconnectAccount">Disconnect selected</button>
+   </div>
+   <div class="muted" id="accountStatus" style="margin-top:9px">Account labels are saved in this browser. Connect using TikTok's official authorization screen; live status appears after the backend is configured and deployed.</div>
   </div>
 
   <div class="banner"><div class="bicon">●</div><div><strong>TikTok account is not connected</strong><p>The website interface is ready. Live account data and publishing require a secure backend, TikTok authorization and app approval.</p></div></div>
@@ -150,6 +155,45 @@ function renderAccounts(){const s=$('accountSelect');if(!s)return;const active=N
 $('accountSelect').addEventListener('change',renderAccounts);
 $('saveAccount').addEventListener('click',()=>{const i=Number($('accountSelect').value);creatorAccounts[i]=$('accountHandle').value.trim().replace(/^@/,'');localStorage.setItem(accountKey,JSON.stringify(creatorAccounts));renderAccounts();$('accountStatus').textContent='Account '+(i+1)+' label saved on this browser. TikTok authorization is still pending.'});
 renderAccounts();
+
+const API_BASE='https://square-forest-3bbbmli-ai-growth-manager-api.luqmanirfanm482.workers.dev';
+function activeSlot(){return String(Number($('accountSelect').value||0)+1)}
+async function refreshTikTokAccounts(){
+  $('accountStatus').textContent='Checking TikTok connections…';
+  try{
+    const response=await fetch(API_BASE+'/api/accounts',{credentials:'include'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Backend is not configured or browser session is unavailable.');
+    const connected=(data.accounts||[]).filter(a=>a.connected);
+    [...$('accountSelect').options].forEach((o,i)=>{
+      const a=(data.accounts||[]).find(x=>x.slot===i+1);
+      const label=creatorAccounts[i]?'@'+creatorAccounts[i].replace(/^@/,''):'Account '+(i+1);
+      o.textContent=label+(a?.connected?' — TikTok connected':' — Not connected');
+      if(a?.connected&&a.user?.display_name)o.textContent+=' · '+a.user.display_name;
+    });
+    const current=(data.accounts||[]).find(a=>a.slot===Number(activeSlot()));
+    $('accountStatus').textContent=connected.length+' of 4 TikTok accounts connected.'+(current?.profile_error?' Profile: '+current.profile_error:'');
+    $('accountStatus').dataset.connected=current?.connected?'yes':'no';
+  }catch(e){
+    $('accountStatus').textContent='Connection status unavailable: '+e.message+' Check Worker deployment, KV binding, secrets and browser cookie support.';
+  }
+}
+$('connectAccount').addEventListener('click',()=>{window.location.href=API_BASE+'/auth/start?slot='+activeSlot()});
+$('refreshAccounts').addEventListener('click',refreshTikTokAccounts);
+$('disconnectAccount').addEventListener('click',async()=>{
+  if(!confirm('Disconnect the selected TikTok account?'))return;
+  try{
+    const response=await fetch(API_BASE+'/api/disconnect',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({slot:Number(activeSlot())})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Disconnect failed');
+    $('accountStatus').textContent='Selected TikTok account disconnected.';
+    await refreshTikTokAccounts();
+  }catch(e){$('accountStatus').textContent='Could not disconnect: '+e.message}
+});
+if(new URLSearchParams(location.search).get('tiktok')==='connected'){
+  $('accountSelect').value=String(Math.max(0,Number(new URLSearchParams(location.search).get('slot')||1)-1));
+  history.replaceState({},'',location.pathname);
+}
+refreshTikTokAccounts();
 
 $('video').addEventListener('change',()=>{const f=$('video').files&&$('video').files[0];if(!f)return;if(!f.type.startsWith('video/')){$('draftmsg').textContent='Please select a video file.';return}if($('preview').dataset.url)URL.revokeObjectURL($('preview').dataset.url);const u=URL.createObjectURL(f);$('preview').src=u;$('preview').dataset.url=u;$('preview').style.display='block';$('draftmsg').textContent='Local preview only: '+f.name+'. The video has not been uploaded.'});
 $('draft').addEventListener('click',()=>{const topic=$('topic').value.trim();if(!topic){$('draftmsg').textContent='Enter your video topic first.';return}const tone=$('tone').value.toLowerCase();$('caption').value='Here is something worth sharing about '+topic+'. '+(tone.includes('educational')?'Save this tip and share it with someone who may find it useful.':'Watch till the end and tell me what you think!');$('hashtags').value='#'+topic.toLowerCase().replace(/[^a-z0-9]+/g,'')+' #fyp #creator #tiktok';$('draftstatus').textContent='Starter draft prepared';$('draftmsg').textContent='Basic local template created. Review it carefully; this is not a connected AI model or trend analysis.';draftCount++;$('draftcount').textContent=draftCount;$('videolist').className='';$('videolist').textContent='Draft '+draftCount+': '+topic+' — created locally in this session.'});
