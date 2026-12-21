@@ -48,6 +48,16 @@ footer{margin-top:35px;padding-top:16px;border-top:1px solid var(--line);display
 
  <section class="page active" id="dashboard">
   <div class="heading"><div><div class="eyebrow">Your creator command centre</div><h1>Welcome to your growth workspace.</h1><p>One place to plan, prepare and manage your TikTok content journey.</p></div><button class="btn" data-go="studio">＋ Create new post</button></div>
+  
+  <div class="card" style="margin-bottom:16px">
+   <div class="cardtitle"><div><h2>My TikTok Accounts</h2><div class="muted">Private workspace · manage up to 4 of your own accounts</div></div><span class="tag">Multi-account</span></div>
+   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px">
+    <div><label class="field" for="accountSelect">ACTIVE ACCOUNT</label><select id="accountSelect"><option value="0">Account 1 — Not connected</option><option value="1">Account 2 — Not connected</option><option value="2">Account 3 — Not connected</option><option value="3">Account 4 — Not connected</option></select></div>
+    <div><label class="field" for="accountHandle">ACCOUNT USERNAME (OPTIONAL)</label><div class="row" style="margin-top:0"><input id="accountHandle" placeholder="@yourusername" style="flex:1;min-width:180px"><button class="btn" id="saveAccount">Save account</button></div></div>
+   </div>
+   <div class="muted" id="accountStatus" style="margin-top:9px">Account labels are saved in this browser only. TikTok connection is a separate step and is not active yet.</div>
+  </div>
+
   <div class="banner"><div class="bicon">●</div><div><strong>TikTok account is not connected</strong><p>The website interface is ready. Live account data and publishing require a secure backend, TikTok authorization and app approval.</p></div></div>
   <div class="grid stats">
    <div class="card"><div class="statrow"><span>Followers</span><span class="staticon">♙</span></div><div class="big">—</div><div class="hint">Connect TikTok to load data</div></div>
@@ -132,7 +142,15 @@ const names={dashboard:'Dashboard',studio:'AI Content Studio',videos:'Video Mana
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('#nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('crumb').textContent=names[id]||'Dashboard';window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
 const $=id=>document.getElementById(id);let draftCount=0;
+const accountKey='mli_creator_accounts_v1';
+let creatorAccounts=(()=>{try{return JSON.parse(localStorage.getItem(accountKey))||['','','','']}catch(e){return ['','','','']}})();
+function renderAccounts(){const s=$('accountSelect');if(!s)return;const active=Number(s.value||0);[...s.options].forEach((o,i)=>{o.textContent='Account '+(i+1)+(creatorAccounts[i]?' — @'+creatorAccounts[i].replace(/^@/,''):' — Not connected')});$('accountHandle').value=creatorAccounts[active]||''}
+$('accountSelect').addEventListener('change',renderAccounts);
+$('saveAccount').addEventListener('click',()=>{const i=Number($('accountSelect').value);creatorAccounts[i]=$('accountHandle').value.trim().replace(/^@/,'');localStorage.setItem(accountKey,JSON.stringify(creatorAccounts));renderAccounts();$('accountStatus').textContent='Account '+(i+1)+' label saved on this browser. TikTok authorization is still pending.'});
+renderAccounts();
+
 $('video').addEventListener('change',()=>{const f=$('video').files&&$('video').files[0];if(!f)return;if(!f.type.startsWith('video/')){$('draftmsg').textContent='Please select a video file.';return}if($('preview').dataset.url)URL.revokeObjectURL($('preview').dataset.url);const u=URL.createObjectURL(f);$('preview').src=u;$('preview').dataset.url=u;$('preview').style.display='block';$('draftmsg').textContent='Local preview only: '+f.name+'. The video has not been uploaded.'});
 $('draft').addEventListener('click',()=>{const topic=$('topic').value.trim();if(!topic){$('draftmsg').textContent='Enter your video topic first.';return}const tone=$('tone').value.toLowerCase();$('caption').value='Here is something worth sharing about '+topic+'. '+(tone.includes('educational')?'Save this tip and share it with someone who may find it useful.':'Watch till the end and tell me what you think!');$('hashtags').value='#'+topic.toLowerCase().replace(/[^a-z0-9]+/g,'')+' #fyp #creator #tiktok';$('draftstatus').textContent='Starter draft prepared';$('draftmsg').textContent='Basic local template created. Review it carefully; this is not a connected AI model or trend analysis.';draftCount++;$('draftcount').textContent=draftCount;$('videolist').className='';$('videolist').textContent='Draft '+draftCount+': '+topic+' — created locally in this session.'});
 $('copy').addEventListener('click',async()=>{const v=[$('caption').value,$('hashtags').value].filter(Boolean).join('\n\n');if(!v){$('draftmsg').textContent='Write a caption or hashtags first.';return}try{await navigator.clipboard.writeText(v);$('draftmsg').textContent='Caption and hashtags copied.'}catch(e){$('draftmsg').textContent='Clipboard unavailable. Please select and copy manually.'}});
