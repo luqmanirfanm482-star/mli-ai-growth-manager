@@ -112,7 +112,19 @@ export default {
         "access-control-allow-headers": "content-type"
       }});
     }
-    if (url.pathname === "/health") return json({ ok: true, service: "MLI AI Growth Manager API", version: "multi-account-foundation" });
+    if (url.pathname === "/health") {
+      return json({
+        ok: true,
+        service: "MLI AI Growth Manager API",
+        version: "multi-account-foundation",
+        configuration: {
+          kv_binding: Boolean(env.TOKENS),
+          client_key: Boolean(env.TIKTOK_CLIENT_KEY),
+          client_secret: Boolean(env.TIKTOK_CLIENT_SECRET),
+          redirect_uri: Boolean(env.TIKTOK_REDIRECT_URI)
+        }
+      });
+    }
     if (!env.TOKENS || !env.TIKTOK_CLIENT_KEY || !env.TIKTOK_CLIENT_SECRET || !env.TIKTOK_REDIRECT_URI) {
       return json({ error: "Backend configuration is incomplete. Check TOKENS KV binding and TikTok credentials/redirect URI." }, 503, cors);
     }
