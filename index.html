@@ -1,20 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MLI AI Growth Manager</title>
-</head>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26334a;--muted:#91a0b8;--white:#f5f7fb;--cyan:#49d6d0;--purple:#9b8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#182544 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1120ed;backdrop-filter:blur(12px);z-index:3}
+.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--cyan)}.status{color:#f3c66b;font-size:12px;border:1px solid #6b5428;border-radius:20px;padding:6px 11px}
+main{max-width:1180px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}
+h1{font-size:clamp(27px,4vw,40px);margin:8px 0}.sub{color:var(--muted);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:linear-gradient(145deg,#141f33,#101827);border:1px solid var(--line);border-radius:16px;padding:19px}.metric{font-size:26px;font-weight:750;margin-top:9px}.muted{color:var(--muted);font-size:13px}
+.section{margin-top:24px}.section h2{font-size:18px;margin:0 0 13px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+button,.btn{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(100deg,#37c9c4,#7b80f6);color:#07111e;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}input,textarea{width:100%;background:#0b1322;border:1px solid var(--line);border-radius:10px;color:var(--white);padding:12px;margin:7px 0 13px}textarea{min-height:95px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.outline{background:transparent;color:var(--white);border:1px solid var(--line)}
+.notice{border-left:3px solid #e5b85d;background:#241e13;padding:13px 15px;border-radius:8px;color:#f4dca8;font-size:13px}
+ul{padding-left:18px;color:var(--muted)}li{margin:6px 0}.legal{margin:28px 0;color:var(--muted);font-size:12px}.legal a{color:var(--cyan);margin-right:15px}
+#preview{max-width:100%;max-height:220px;border-radius:10px;display:none;margin-top:8px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:460px){.grid{grid-template-columns:1fr}header{padding:16px 5%}}
+</style></head>
 <body>
-<h1>MLI AI Growth Manager</h1>
-<p>AI-powered TikTok content management and analytics platform.</p>
-
-<p>Manage content, review performance, track engagement, and improve your content strategy.</p>
-
-<h2>Legal Information</h2>
-<p><a href="terms.html">Terms of Service</a></p>
-<p><a href="privacy.html">Privacy Policy</a></p>
-
-<p>© 2026 MLI AI Growth Manager</p>
-</body>
-</html>
+<header><div class="brand">MLI <span>AI GROWTH MANAGER</span></div><div class="status">● Setup in progress</div></header>
+<main>
+<div class="eyebrow">Creator command centre</div><h1>Grow with a smarter content strategy.</h1>
+<p class="sub">Plan content, prepare posts and review TikTok performance in one workspace.</p>
+<div class="notice"><b>TikTok connection is not active yet.</b> This dashboard is deployed as the project interface. Live account data and publishing will become available after the secure OAuth backend, database and TikTok app review are configured.</div>
+<div class="grid section">
+<div class="card"><div class="muted">Followers</div><div class="metric">—</div><div class="muted">Connect account to load</div></div>
+<div class="card"><div class="muted">Video views</div><div class="metric">—</div><div class="muted">Live analytics pending</div></div>
+<div class="card"><div class="muted">Engagement rate</div><div class="metric">—</div><div class="muted">Calculated from your data</div></div>
+<div class="card"><div class="muted">Growth target</div><div class="metric">1M</div><div class="muted">Your selected goal</div></div>
+</div>
+<div class="two section">
+<section class="card"><h2>Connect your TikTok account</h2><p class="muted">Authorize access using TikTok Login Kit. Your password is never requested here.</p><button disabled title="Available after secure backend deployment">Connect TikTok (backend required)</button><p class="muted">Connection status: Not connected</p></section>
+<section class="card"><h2>Growth preferences</h2><p><b>Niche:</b> Mixed content</p><p><b>Audience:</b> Worldwide</p><p><b>Follower goal:</b> 1,000,000</p><p><b>Mode:</b> AI-assisted growth</p></section>
+</div>
+<div class="two section">
+<section class="card"><h2>Prepare a video post</h2><label class="muted" for="video">Choose video</label><input id="video" type="file" accept="video/*"><video id="preview" controls></video><label class="muted" for="caption">Caption draft</label><textarea id="caption" placeholder="Write or paste your caption here..."></textarea><label class="muted" for="tags">Hashtags</label><input id="tags" placeholder="#fyp #creator #yourtopic"><div class="actions"><button class="outline" id="copy">Copy draft</button><button disabled title="TikTok publishing API backend required">Publish to TikTok</button></div><p class="muted" id="msg" aria-live="polite">Draft stays in this browser preview; it is not uploaded.</p></section>
+<section class="card"><h2>What will be enabled</h2><ul><li>Secure TikTok account authorization</li><li>Profile and video list retrieval</li><li>Performance and audience analysis</li><li>AI caption and hashtag suggestions</li><li>Posting workflow and publishing status</li><li>Best-time recommendations from available analytics</li></ul><p class="muted">Recommendations will use actual account data when the required TikTok permissions are approved.</p></section>
+</div>
+<div class="legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><span>© 2026 MLI AI Growth Manager</span></div>
+</main>
+<script>
+const video=document.getElementById('video'),preview=document.getElementById('preview');
+video.addEventListener('change',()=>{const f=video.files&&video.files[0];if(f){preview.src=URL.createObjectURL(f);preview.style.display='block';document.getElementById('msg').textContent='Video preview loaded locally. It has not been uploaded.'}});
+document.getElementById('copy').addEventListener('click',async()=>{const text=[document.getElementById('caption').value,document.getElementById('tags').value].filter(Boolean).join('\n\n');if(!text){document.getElementById('msg').textContent='Add a caption or hashtags first.';return}try{await navigator.clipboard.writeText(text);document.getElementById('msg').textContent='Caption and hashtags copied.'}catch(e){document.getElementById('msg').textContent='Clipboard access unavailable in this browser.'}});
+</script></body></html>
